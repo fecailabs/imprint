@@ -25,6 +25,9 @@ type Result struct {
 type Options struct {
 	Concurrency int
 	Timeout     time.Duration
+	Retries     int
+	Insecure    bool
+	Paths       []string
 }
 
 var titlePattern = regexp.MustCompile(`(?is)<title[^>]*>(.*?)</title>`)
@@ -40,7 +43,7 @@ func extractTitle(body []byte) string {
 }
 
 func Run(ctx context.Context, targets []string, engine *fingerprint.Engine, options Options) []Result {
-	client := fetch.New(options.Timeout)
+	client := fetch.New(options.Timeout, options.Insecure, options.Retries)
 	concurrency := options.Concurrency
 	if concurrency < 1 {
 		concurrency = 1
@@ -69,6 +72,25 @@ func Run(ctx context.Context, targets []string, engine *fingerprint.Engine, opti
 			result.Server = response.Server
 			result.Title = extractTitle(response.Body)
 			result.Technologies = engine.Analyze(response)
+			if len(options.Paths) > 0 {
+				seen := make(map[string]bool)
+				for _, match := range result.Technologies {
+					seen[match.Name] = true
+				}
+				base := strings.TrimRight(response.URL, "/")
+				for _, path := range options.Paths {
+					extra, pathErr := client.GetURL(ctx, base+path)
+					if pathErr != nil {
+						continue
+					}
+					for _, match := range engine.Analyze(extra) {
+						if !seen[match.Name] {
+							seen[match.Name] = true
+							result.Technologies = append(result.Technologies, match)
+						}
+					}
+				}
+			}
 			results[position] = result
 		}(index, target)
 	}

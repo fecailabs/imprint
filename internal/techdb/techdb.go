@@ -2,6 +2,7 @@ package techdb
 
 import (
 	"encoding/json"
+	"os"
 	"regexp"
 	"sort"
 	"strconv"
@@ -117,7 +118,30 @@ func compileMap(values map[string]flexStrings) map[string][]Pattern {
 	return out
 }
 
-func Load() (*Catalog, error) {
+func parseTechnologies(raw map[string]rawTech) []Technology {
+	technologies := make([]Technology, 0, len(raw))
+	for name, entry := range raw {
+		technologies = append(technologies, Technology{
+			Name:       name,
+			Categories: entry.Cats,
+			Headers:    compileMap(entry.Headers),
+			Cookies:    compileMap(entry.Cookies),
+			Meta:       compileMap(entry.Meta),
+			HTML:       compileList(entry.HTML),
+			Script:     compileList(entry.Script),
+			Scripts:    compileList(entry.Scripts),
+			URL:        compileList(entry.URL),
+			Implies:    entry.Implies,
+			Requires:   entry.Requires,
+			Excludes:   entry.Excludes,
+			Website:    entry.Website,
+			CPE:        entry.CPE,
+		})
+	}
+	return technologies
+}
+
+func Load(extraFiles ...string) (*Catalog, error) {
 	var rawCategories map[string]string
 	if err := json.Unmarshal([]byte(categoriesJSON), &rawCategories); err != nil {
 		return nil, err
@@ -133,25 +157,23 @@ func Load() (*Catalog, error) {
 	if err := json.Unmarshal([]byte(technologiesJSON), &rawTechnologies); err != nil {
 		return nil, err
 	}
-	technologies := make([]Technology, 0, len(rawTechnologies))
-	for name, raw := range rawTechnologies {
-		technologies = append(technologies, Technology{
-			Name:       name,
-			Categories: raw.Cats,
-			Headers:    compileMap(raw.Headers),
-			Cookies:    compileMap(raw.Cookies),
-			Meta:       compileMap(raw.Meta),
-			HTML:       compileList(raw.HTML),
-			Script:     compileList(raw.Script),
-			Scripts:    compileList(raw.Scripts),
-			URL:        compileList(raw.URL),
-			Implies:    raw.Implies,
-			Requires:   raw.Requires,
-			Excludes:   raw.Excludes,
-			Website:    raw.Website,
-			CPE:        raw.CPE,
-		})
+	technologies := parseTechnologies(rawTechnologies)
+
+	for _, path := range extraFiles {
+		if path == "" {
+			continue
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return nil, err
+		}
+		var extra map[string]rawTech
+		if err := json.Unmarshal(data, &extra); err != nil {
+			return nil, err
+		}
+		technologies = append(technologies, parseTechnologies(extra)...)
 	}
+
 	sort.Slice(technologies, func(a, b int) bool {
 		return technologies[a].Name < technologies[b].Name
 	})

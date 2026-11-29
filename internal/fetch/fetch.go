@@ -29,14 +29,18 @@ type Response struct {
 type Client struct {
 	http    *http.Client
 	timeout time.Duration
+	retries int
 }
 
-func New(timeout time.Duration) *Client {
+func New(timeout time.Duration, insecure bool, retries int) *Client {
 	transport := &http.Transport{
-		TLSClientConfig:     &tls.Config{InsecureSkipVerify: true},
+		TLSClientConfig:     &tls.Config{InsecureSkipVerify: insecure},
 		MaxIdleConnsPerHost: 8,
 		DisableKeepAlives:   false,
 		ForceAttemptHTTP2:   true,
+	}
+	if retries < 0 {
+		retries = 0
 	}
 	return &Client{
 		http: &http.Client{
@@ -44,6 +48,7 @@ func New(timeout time.Duration) *Client {
 			Timeout:   timeout,
 		},
 		timeout: timeout,
+		retries: retries,
 	}
 }
 
@@ -104,8 +109,20 @@ func (c *Client) fetchOne(ctx context.Context, url string) (*Response, error) {
 func (c *Client) Get(ctx context.Context, target string) (*Response, error) {
 	var lastErr error
 	for _, url := range normalize(target) {
-		attempt, cancel := context.WithTimeout(ctx, c.timeout)
-		response, err := c.fetchOne(attempt, url)
+		if response, err := c.GetURL(ctx, url); err == nil {
+			return response, nil
+		} else {
+			lastErr = err
+		}
+	}
+	return nil, lastErr
+}
+
+func (c *Client) GetURL(ctx context.Context, url string) (*Response, error) {
+	var lastErr error
+	for attempt := 0; attempt <= c.retries; attempt++ {
+		timed, cancel := context.WithTimeout(ctx, c.timeout)
+		response, err := c.fetchOne(timed, url)
 		cancel()
 		if err == nil {
 			return response, nil

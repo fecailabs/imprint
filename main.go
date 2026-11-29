@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/fecailabs/imprint/internal/banner"
@@ -37,7 +38,7 @@ func main() {
 		os.Exit(2)
 	}
 
-	catalog, err := techdb.Load()
+	catalog, err := techdb.Load(config.Rules)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "error: failed to load fingerprint catalog: %v\n", err)
 		os.Exit(1)
@@ -47,6 +48,9 @@ func main() {
 	results := scan.Run(context.Background(), config.Targets, engine, scan.Options{
 		Concurrency: config.Concurrency,
 		Timeout:     time.Duration(config.Timeout) * time.Second,
+		Retries:     config.Retries,
+		Insecure:    config.Insecure,
+		Paths:       paths(config.Paths),
 	})
 
 	writer := os.Stdout
@@ -68,4 +72,19 @@ func main() {
 		return
 	}
 	output.PrintNormal(writer, results, color && config.Output == "")
+}
+
+func paths(spec string) []string {
+	var out []string
+	for _, part := range strings.Split(spec, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		if !strings.HasPrefix(part, "/") {
+			part = "/" + part
+		}
+		out = append(out, part)
+	}
+	return out
 }

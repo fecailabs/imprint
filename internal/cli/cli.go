@@ -12,6 +12,10 @@ type Config struct {
 	Targets     []string
 	Concurrency int
 	Timeout     int
+	Retries     int
+	Insecure    bool
+	Paths       string
+	Rules       string
 	JSON        bool
 	Output      string
 	NoColor     bool
@@ -24,6 +28,10 @@ func Parse(args []string, version string) (*Config, error) {
 	config := &Config{}
 	set.IntVar(&config.Concurrency, "c", 40, "number of concurrent requests")
 	set.IntVar(&config.Timeout, "t", 10, "per-request timeout in seconds")
+	set.IntVar(&config.Retries, "retries", 2, "retries per request on network error")
+	set.BoolVar(&config.Insecure, "k", false, "skip TLS certificate verification")
+	set.StringVar(&config.Paths, "paths", "", "extra comma-separated paths to probe (e.g. /admin,/.well-known/security.txt)")
+	set.StringVar(&config.Rules, "rules", "", "additional technology fingerprints file (Wappalyzer JSON)")
 	set.BoolVar(&config.JSON, "json", false, "write results as JSON")
 	set.StringVar(&config.Output, "o", "", "write output to a file")
 	set.BoolVar(&config.NoColor, "nc", false, "disable coloured output")
@@ -42,7 +50,7 @@ func Parse(args []string, version string) (*Config, error) {
 }
 
 func partition(args []string) ([]string, []string) {
-	valueFlags := map[string]bool{"c": true, "t": true, "o": true}
+	valueFlags := map[string]bool{"c": true, "t": true, "o": true, "retries": true, "paths": true, "rules": true}
 	var flagArgs []string
 	var targets []string
 	for index := 0; index < len(args); index++ {
