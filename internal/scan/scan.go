@@ -1,0 +1,78 @@
+package scan
+
+import (
+	"context"
+	"regexp"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/fecailabs/imprint/internal/fetch"
+	"github.com/fecailabs/imprint/internal/fingerprint"
+)
+
+type Result struct {
+	Target       string              `json:"target"`
+	URL          string              `json:"url,omitempty"`
+	Status       int                 `json:"status,omitempty"`
+	Title        string              `json:"title,omitempty"`
+	IP           string              `json:"ip,omitempty"`
+	Server       string              `json:"server,omitempty"`
+	Technologies []fingerprint.Match `json:"technologies"`
+	Error        string              `json:"error,omitempty"`
+}
+
+type Options struct {
+	Concurrency int
+	Timeout     time.Duration
+}
+
+var titlePattern = regexp.MustCompile(`(?is)<title[^>]*>(.*?)</title>`)
+
+func extractTitle(body []byte) string {
+	match := titlePattern.FindSubmatch(body)
+	if match == nil {
+		return ""
+	}
+	title := strings.TrimSpace(string(match[1]))
+	title = strings.Join(strings.Fields(title), " ")
+	return title
+}
+
+func Run(ctx context.Context, targets []string, engine *fingerprint.Engine, options Options) []Result {
+	client := fetch.New(options.Timeout)
+	concurrency := options.Concurrency
+	if concurrency < 1 {
+		concurrency = 1
+	}
+
+	results := make([]Result, len(targets))
+	semaphore := make(chan struct{}, concurrency)
+	var waitGroup sync.WaitGroup
+
+	for index, target := range targets {
+		waitGroup.Add(1)
+		semaphore <- struct{}{}
+		go func(position int, host string) {
+			defer waitGroup.Done()
+			defer func() { <-semaphore }()
+			result := Result{Target: host, Technologies: []fingerprint.Match{}}
+			response, err := client.Get(ctx, host)
+			if err != nil {
+				result.Error = err.Error()
+				results[position] = result
+				return
+			}
+			result.URL = response.URL
+			result.Status = response.Status
+			result.IP = response.IP
+			result.Server = response.Server
+			result.Title = extractTitle(response.Body)
+			result.Technologies = engine.Analyze(response)
+			results[position] = result
+		}(index, target)
+	}
+
+	waitGroup.Wait()
+	return results
+}
