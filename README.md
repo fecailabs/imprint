@@ -65,6 +65,12 @@ JSON output for scripting:
 imprint example.com -json -o result.json
 ```
 
+Probe extra paths and merge the technologies, with your own fingerprints:
+
+```bash
+imprint example.com --paths /admin,/wp-login.php --rules extra.json
+```
+
 Tune concurrency and timeout:
 
 ```bash
@@ -78,6 +84,10 @@ imprint -c 100 -t 8 example.com
 | `TARGET...` | One or more targets (host or URL); also read from standard input |
 | `-c <N>` | Concurrent requests (default: 40) |
 | `-t <SECS>` | Per-request timeout in seconds (default: 10) |
+| `--retries <N>` | Retries per request on network error (default: 2) |
+| `-k` | Skip TLS certificate verification (verification is on by default) |
+| `--paths <LIST>` | Extra comma-separated paths to probe and merge (e.g. `/admin,/.well-known/security.txt`) |
+| `--rules <FILE>` | Additional technology fingerprints file (Wappalyzer JSON) |
 | `-json` | Write results as JSON |
 | `-o <FILE>` | Write output to a file |
 | `-nc` | Disable coloured output |
