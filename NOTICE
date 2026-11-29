@@ -1,0 +1,17 @@
+imprint
+Copyright (c) 2026 Fecai Labs
+
+This product bundles a web technology fingerprint dataset
+(data/technologies.json and data/categories.json) derived from the Wappalyzer
+technology definitions and obtained from the projectdiscovery/wappalyzergo
+project, which distributes it under the MIT License.
+
+  projectdiscovery/wappalyzergo — MIT License
+  https://github.com/projectdiscovery/wappalyzergo
+
+  Wappalyzer technology definitions
+  https://www.wappalyzer.com
+
+The bundled dataset is redistributed under the MIT License of the source
+project. All other code in this repository is the work of Fecai Labs and is
+licensed under the MIT License in the LICENSE file.

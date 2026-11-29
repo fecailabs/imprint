@@ -14,8 +14,8 @@
 A fast, concurrent web technology detector. imprint fingerprints the stack behind a web
 application — servers, CDNs, WAFs, languages, frameworks, CMS platforms, JavaScript
 libraries and analytics — from a single request per target, with no browser and no
-external services. Written in Go, it ships as one static binary with an embedded,
-self-contained fingerprint catalog.
+external services. Written in Go, it ships as one static binary with an embedded catalog
+of more than 7,700 technologies across 108 categories.
 
 ## Why
 
@@ -109,9 +109,16 @@ JSON output is an array of result objects:
 ## Fingerprints
 
 The catalog in `data/technologies.json` uses a Wappalyzer-compatible schema: regular
-expressions over headers, cookies, meta tags, HTML, script sources and URLs, with
-`implies` / `requires` / `excludes` relationships and `\;version:\1` version extraction.
-It is embedded into the binary and can be extended — see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+expressions over headers, cookies, meta tags, HTML, inline and external scripts and URLs,
+with `implies` / `requires` / `excludes` relationships and `\;version:\1` version
+extraction. It is embedded into the binary. Surfaces that require a browser (`js`, `dom`,
+`css`) are not evaluated, which is why a small number of browser-only technologies are not
+detected from a single request.
+
+The bundled dataset is derived from the Wappalyzer technology definitions, obtained from
+[projectdiscovery/wappalyzergo](https://github.com/projectdiscovery/wappalyzergo) under the
+MIT License; see [`NOTICE`](NOTICE). Refreshing or extending it is described in
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Legal notice
 

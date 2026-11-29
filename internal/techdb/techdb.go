@@ -22,6 +22,7 @@ type Technology struct {
 	Meta       map[string][]Pattern
 	HTML       []Pattern
 	Script     []Pattern
+	Scripts    []Pattern
 	URL        []Pattern
 	Implies    []string
 	Requires   []string
@@ -65,6 +66,7 @@ type rawTech struct {
 	Meta     map[string]flexStrings `json:"meta"`
 	HTML     flexStrings            `json:"html"`
 	Script   flexStrings            `json:"scriptSrc"`
+	Scripts  flexStrings            `json:"scripts"`
 	URL      flexStrings            `json:"url"`
 	Implies  flexStrings            `json:"implies"`
 	Requires flexStrings            `json:"requires"`
@@ -141,6 +143,7 @@ func Load() (*Catalog, error) {
 			Meta:       compileMap(raw.Meta),
 			HTML:       compileList(raw.HTML),
 			Script:     compileList(raw.Script),
+			Scripts:    compileList(raw.Scripts),
 			URL:        compileList(raw.URL),
 			Implies:    raw.Implies,
 			Requires:   raw.Requires,

@@ -18,8 +18,15 @@ gofmt -l .
 
 The technology catalog lives in `data/technologies.json` and `data/categories.json`,
 using a Wappalyzer-compatible pattern schema (regular expressions over headers, cookies,
-meta tags, HTML, script sources and URLs, with `implies`, `requires` and `excludes`
-relationships and `\;version:\1` version extraction).
+meta tags, HTML, inline and external scripts and URLs, with `implies`, `requires` and
+`excludes` relationships and `\;version:\1` version extraction).
+
+The catalog is derived from the Wappalyzer definitions distributed by
+[projectdiscovery/wappalyzergo](https://github.com/projectdiscovery/wappalyzergo) (MIT).
+To refresh it from upstream, fetch that project's `fingerprints_data.json` and
+`categories_data.json`, keep the schema fields imprint evaluates
+(`cats`, `headers`, `cookies`, `meta`, `html`, `scriptSrc`, `scripts`, `url`, `implies`,
+`requires`, `excludes`, `website`, `cpe`), and map categories to `{id: name}`.
 
 After editing the JSON, regenerate the embedded copy so the binary stays self-contained:
 

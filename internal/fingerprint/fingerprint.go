@@ -28,6 +28,7 @@ type surfaces struct {
 	cookies     map[string]string
 	meta        map[string]string
 	scripts     []string
+	inline      string
 	html        string
 	url         string
 }
@@ -42,6 +43,7 @@ var (
 	metaName      = regexp.MustCompile(`(?i)(?:name|property|http-equiv)\s*=\s*["']([^"']+)["']`)
 	metaContent   = regexp.MustCompile(`(?i)content\s*=\s*["']([^"']*)["']`)
 	scriptPattern = regexp.MustCompile(`(?is)<script[^>]+src\s*=\s*["']([^"']+)["']`)
+	inlinePattern = regexp.MustCompile(`(?is)<script(?:\s[^>]*)?>(.*?)</script>`)
 )
 
 func NewEngine(catalog *techdb.Catalog) *Engine {
@@ -78,12 +80,20 @@ func buildSurfaces(response *fetch.Response) surfaces {
 	for _, match := range scriptPattern.FindAllStringSubmatch(body, -1) {
 		scripts = append(scripts, match[1])
 	}
+	var inline strings.Builder
+	for _, match := range inlinePattern.FindAllStringSubmatch(body, -1) {
+		if strings.TrimSpace(match[1]) != "" {
+			inline.WriteString(match[1])
+			inline.WriteByte('\n')
+		}
+	}
 	return surfaces{
 		headers:     headers,
 		headerNames: headerNames,
 		cookies:     cookies,
 		meta:        meta,
 		scripts:     scripts,
+		inline:      inline.String(),
 		html:        body,
 		url:         response.URL,
 	}
@@ -178,6 +188,9 @@ func (e *Engine) evaluate(technology *techdb.Technology, view surfaces) (bool, s
 		if ok, version, confidence := testPatterns(technology.Script, source); ok {
 			return true, version, confidence
 		}
+	}
+	if ok, version, confidence := testPatterns(technology.Scripts, view.inline); ok {
+		return true, version, confidence
 	}
 	if ok, version, confidence := testPatterns(technology.URL, view.url); ok {
 		return true, version, confidence
