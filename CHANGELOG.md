@@ -11,6 +11,13 @@ All notable changes to this project are documented in this file. The format is b
 - Expanded the embedded catalog to more than 7,700 technologies across 108 categories,
   derived from the Wappalyzer definitions distributed by projectdiscovery/wappalyzergo
   (MIT); see `NOTICE`.
+- CPE identifiers in the output for detected technologies that carry one, enabling
+  downstream vulnerability matching.
+
+### Fixed
+- Rewrote the eight catalog patterns that used lookahead, lookbehind or a malformed
+  version separator into equivalents the RE2 engine accepts, so every pattern now
+  compiles.
 
 ## [0.1.0]
 

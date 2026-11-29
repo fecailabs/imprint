@@ -14,6 +14,7 @@ type Match struct {
 	Name       string   `json:"name"`
 	Version    string   `json:"version,omitempty"`
 	Categories []string `json:"categories,omitempty"`
+	CPE        string   `json:"cpe,omitempty"`
 	Confidence int      `json:"confidence"`
 }
 
@@ -249,13 +250,16 @@ func (e *Engine) Analyze(response *fetch.Response) []Match {
 	matches := make([]Match, 0, len(found))
 	for name, info := range found {
 		var categories []string
+		var cpe string
 		if technology, ok := e.byName[name]; ok {
 			categories = e.catalog.CategoryNames(technology.Categories)
+			cpe = technology.CPE
 		}
 		matches = append(matches, Match{
 			Name:       name,
 			Version:    info.version,
 			Categories: categories,
+			CPE:        cpe,
 			Confidence: info.confidence,
 		})
 	}
