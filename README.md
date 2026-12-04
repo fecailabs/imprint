@@ -88,6 +88,7 @@ imprint -c 100 -t 8 example.com
 | `-k` | Skip TLS certificate verification (verification is on by default) |
 | `--paths <LIST>` | Extra comma-separated paths to probe and merge (e.g. `/admin,/.well-known/security.txt`) |
 | `--rules <FILE>` | Additional technology fingerprints file (Wappalyzer JSON) |
+| `--crawl` | Follow same-host links from the first response and merge their technologies |
 | `-json` | Write results as JSON |
 | `-o <FILE>` | Write output to a file |
 | `-nc` | Disable coloured output |

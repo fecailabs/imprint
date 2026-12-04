@@ -51,6 +51,7 @@ func main() {
 		Retries:     config.Retries,
 		Insecure:    config.Insecure,
 		Paths:       paths(config.Paths),
+		Crawl:       config.Crawl,
 	})
 
 	writer := os.Stdout

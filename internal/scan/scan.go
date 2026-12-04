@@ -28,6 +28,7 @@ type Options struct {
 	Retries     int
 	Insecure    bool
 	Paths       []string
+	Crawl       bool
 }
 
 var titlePattern = regexp.MustCompile(`(?is)<title[^>]*>(.*?)</title>`)
@@ -72,21 +73,29 @@ func Run(ctx context.Context, targets []string, engine *fingerprint.Engine, opti
 			result.Server = response.Server
 			result.Title = extractTitle(response.Body)
 			result.Technologies = engine.Analyze(response)
-			if len(options.Paths) > 0 {
+			if len(options.Paths) > 0 || options.Crawl {
 				seen := make(map[string]bool)
 				for _, match := range result.Technologies {
 					seen[match.Name] = true
 				}
-				base := strings.TrimRight(response.URL, "/")
-				for _, path := range options.Paths {
-					extra, pathErr := client.GetURL(ctx, base+path)
-					if pathErr != nil {
-						continue
-					}
+				merge := func(extra *fetch.Response) {
 					for _, match := range engine.Analyze(extra) {
 						if !seen[match.Name] {
 							seen[match.Name] = true
 							result.Technologies = append(result.Technologies, match)
+						}
+					}
+				}
+				base := strings.TrimRight(response.URL, "/")
+				for _, path := range options.Paths {
+					if extra, pathErr := client.GetURL(ctx, base+path); pathErr == nil {
+						merge(extra)
+					}
+				}
+				if options.Crawl {
+					for _, link := range extractLinks(response.Body, response.URL, crawlLimit) {
+						if extra, linkErr := client.GetURL(ctx, link); linkErr == nil {
+							merge(extra)
 						}
 					}
 				}

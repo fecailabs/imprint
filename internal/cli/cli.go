@@ -16,6 +16,7 @@ type Config struct {
 	Insecure    bool
 	Paths       string
 	Rules       string
+	Crawl       bool
 	JSON        bool
 	Output      string
 	NoColor     bool
@@ -32,6 +33,7 @@ func Parse(args []string, version string) (*Config, error) {
 	set.BoolVar(&config.Insecure, "k", false, "skip TLS certificate verification")
 	set.StringVar(&config.Paths, "paths", "", "extra comma-separated paths to probe (e.g. /admin,/.well-known/security.txt)")
 	set.StringVar(&config.Rules, "rules", "", "additional technology fingerprints file (Wappalyzer JSON)")
+	set.BoolVar(&config.Crawl, "crawl", false, "follow same-host links from the first response and merge their technologies")
 	set.BoolVar(&config.JSON, "json", false, "write results as JSON")
 	set.StringVar(&config.Output, "o", "", "write output to a file")
 	set.BoolVar(&config.NoColor, "nc", false, "disable coloured output")
