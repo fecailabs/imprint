@@ -16,28 +16,18 @@ gofmt -l .
 
 ## Fingerprints
 
-The technology catalog lives in `data/technologies.json` and `data/categories.json`,
-using a Wappalyzer-compatible pattern schema (regular expressions over headers, cookies,
-meta tags, HTML, inline and external scripts and URLs, with `implies`, `requires` and
-`excludes` relationships and `\;version:\1` version extraction).
+imprint's fingerprint database is its own original work, embedded in
+`internal/techdb/data.go` as two JSON constants: `categoriesJSON` (`{id: name}`) and
+`technologiesJSON` (keyed by technology name). Each technology uses these schema fields:
+`cats`, `headers`, `cookies`, `meta`, `html`, `scriptSrc`, `scripts`, `url`, `implies`,
+`requires`, `excludes`, `website`, `cpe`. Patterns are regular expressions (RE2) with an
+optional `\;version:\1` suffix that extracts a version from a capture group.
 
-The catalog is derived from the Wappalyzer definitions distributed by
-[projectdiscovery/wappalyzergo](https://github.com/projectdiscovery/wappalyzergo) (MIT).
-To refresh it from upstream, fetch that project's `fingerprints_data.json` and
-`categories_data.json`, keep the schema fields imprint evaluates
-(`cats`, `headers`, `cookies`, `meta`, `html`, `scriptSrc`, `scripts`, `url`, `implies`,
-`requires`, `excludes`, `website`, `cpe`), and map categories to `{id: name}`.
-
-After editing the JSON, regenerate the embedded copy so the binary stays self-contained:
-
-```bash
-{
-  printf 'package techdb\n\nconst categoriesJSON = `'; cat data/categories.json
-  printf '`\n\nconst technologiesJSON = `'; cat data/technologies.json
-  printf '`\n'
-} > internal/techdb/data.go
-gofmt -w internal/techdb/data.go
-```
+To add or change a technology, edit those constants and keep patterns specific enough not
+to match a bare page (a test guards against false positives). Prefer a distinctive signal —
+a `Server` header, a cookie name, a `meta generator`, a script source or a unique HTML
+marker. Run `go test ./...` and verify live against a couple of real sites. Users can also
+supply extra rules at runtime with `--rules <FILE>` using the same schema.
 
 Add a test for any new matching or version-extraction behaviour.
 

@@ -8,9 +8,9 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 - Inline-script matching surface (`scripts`), complementing external script sources.
-- Expanded the embedded catalog to more than 7,700 technologies across 108 categories,
-  derived from the Wappalyzer definitions distributed by projectdiscovery/wappalyzergo
-  (MIT); see `NOTICE`.
+- Replaced the bundled fingerprint dataset with imprint's own curated catalog of 136
+  technologies across 26 categories — original work, with no dependency on any third-party
+  tool's definitions.
 - CPE identifiers in the output for detected technologies that carry one, enabling
   downstream vulnerability matching.
 
@@ -23,7 +23,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 - Concurrent web technology detection over HTTP and HTTPS.
-- Wappalyzer-compatible fingerprint engine: regular-expression matching across response
+- Fingerprint engine: regular-expression matching across response
   headers, cookies, meta tags, HTML, script sources and URLs, with `implies`, `requires`
   and `excludes` resolution and `\;version:\1` version extraction.
 - Embedded, self-contained technology catalog covering web servers, CDNs, WAFs,

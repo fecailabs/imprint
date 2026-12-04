@@ -87,7 +87,7 @@ imprint -c 100 -t 8 example.com
 | `--retries <N>` | Retries per request on network error (default: 2) |
 | `-k` | Skip TLS certificate verification (verification is on by default) |
 | `--paths <LIST>` | Extra comma-separated paths to probe and merge (e.g. `/admin,/.well-known/security.txt`) |
-| `--rules <FILE>` | Additional technology fingerprints file (Wappalyzer JSON) |
+| `--rules <FILE>` | Additional technology fingerprints file (JSON rules) |
 | `--crawl` | Follow same-host links from the first response and merge their technologies |
 | `-json` | Write results as JSON |
 | `-o <FILE>` | Write output to a file |
@@ -119,17 +119,16 @@ JSON output is an array of result objects:
 
 ## Fingerprints
 
-The catalog in `data/technologies.json` uses a Wappalyzer-compatible schema: regular
-expressions over headers, cookies, meta tags, HTML, inline and external scripts and URLs,
-with `implies` / `requires` / `excludes` relationships and `\;version:\1` version
-extraction. It is embedded into the binary. Surfaces that require a browser (`js`, `dom`,
-`css`) are not evaluated, which is why a small number of browser-only technologies are not
-detected from a single request.
+imprint ships its own curated fingerprint database, compiled into the binary. Each rule
+matches regular expressions over response headers, cookies, meta tags, HTML, inline and
+external scripts and the URL, and carries `implies` / `requires` / `excludes` relationships,
+a category, an optional CPE, and `\;version:\1` version extraction. The dataset is the
+original work of Fecai Labs — imprint does not bundle or depend on any third-party tool's
+fingerprint set. Surfaces that require a browser (`js`, `dom`, `css`) are not evaluated, so
+a small number of browser-only technologies are not detected from a single request.
 
-The bundled dataset is derived from the Wappalyzer technology definitions, obtained from
-[projectdiscovery/wappalyzergo](https://github.com/projectdiscovery/wappalyzergo) under the
-MIT License; see [`NOTICE`](NOTICE). Refreshing or extending it is described in
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+Add your own rules at runtime with `--rules <FILE>` (same JSON schema); extending the
+built-in set is described in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Legal notice
 
