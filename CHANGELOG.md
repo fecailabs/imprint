@@ -8,7 +8,7 @@ All notable changes to this project are documented in this file. The format is b
 
 ### Added
 - Inline-script matching surface (`scripts`), complementing external script sources.
-- Replaced the bundled fingerprint dataset with imprint's own curated catalog of 300+
+- Replaced the bundled fingerprint dataset with imprint's own curated catalog of 700+
   technologies across 57 categories — original work, with no dependency on any third-party
   tool's definitions.
 - CPE identifiers in the output for detected technologies that carry one, enabling
